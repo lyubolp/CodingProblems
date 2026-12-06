@@ -39,24 +39,44 @@ def parse_lights(lights: str) -> list[bool]:
 def toggle_lights(target_lights: list[bool], buttons: list[list[int]]) -> int:
     start = [False] * len(target_lights)
 
-    queue = [(start, 0)]
+    queue = []
+    for buttons_to_press in buttons:
+        new_lights = toggle_light(start, buttons_to_press)
+        queue.append((new_lights, 1, buttons_to_press))
 
     while len(queue) > 0:
-        current_lights, presses = queue.pop(0)
+        current_lights, presses, previous_buttons = queue.pop(0)
+
+        # if current_lights == start:
+        #     continue
 
         if current_lights == target_lights:
             return presses
 
         for buttons_to_press in buttons:
-            for button in buttons_to_press:
-                current_lights[button] = not current_lights[button]
-            queue.append((current_lights, presses + 1))
+            if buttons_to_press == previous_buttons:
+                continue
+            new_lights = toggle_light(current_lights, buttons_to_press)
+            queue.append((new_lights, presses + 1, buttons_to_press))
 
     return -1
+
+
+def toggle_light(lights: list[bool], buttons: list[int]) -> list[bool]:
+    new_lights = lights[:]
+    for button in buttons:
+        new_lights[button] = not new_lights[button]
+
+    return new_lights
 
 
 if __name__ == "__main__":
     lines = read_input()
 
     parsed_lines = [parse_line(line) for line in lines]
-    print(parsed_lines)
+
+    result = 0
+    for i, (lights, buttons, _) in enumerate(parsed_lines):
+        result += toggle_lights(lights, buttons)
+
+    print(result)
